@@ -289,7 +289,11 @@ function renderReportCard(student, school) {
   // Grand Totals
   document.getElementById('cardTotalMax').textContent = student.totalMaxMarks || 600;
   document.getElementById('cardTotalObtained').textContent = student.totalObtainedMarks || 0;
-  document.getElementById('cardOverallGrade').textContent = student.overallGrade || '-';
+  const overallGradeEl = document.getElementById('cardOverallGrade');
+  if (overallGradeEl) {
+    overallGradeEl.textContent = student.overallGrade || '-';
+    overallGradeEl.className = `border border-slate-700 p-2 font-black ${getGradeColorClass(student.overallGrade, true)}`;
+  }
 
   // Summary Metrics
   const setEl = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
@@ -313,13 +317,24 @@ function renderReportCard(student, school) {
   generateQrCode(student);
 }
 
-function getGradeColorClass(grade) {
-  if (!grade) return 'bg-slate-100 text-slate-700';
-  if (grade.startsWith('A')) return 'bg-emerald-100 text-emerald-800';
-  if (grade.startsWith('B')) return 'bg-blue-100 text-blue-800';
-  if (grade.startsWith('C')) return 'bg-amber-100 text-amber-800';
-  if (grade.startsWith('D')) return 'bg-orange-100 text-orange-800';
-  return 'bg-rose-100 text-rose-800';
+function getGradeColorClass(grade, solid = false) {
+  const letter = grade ? String(grade).trim().charAt(0).toUpperCase() : '';
+  const badgeStyles = {
+    A: 'bg-emerald-100 text-emerald-800',
+    B: 'bg-blue-100 text-blue-800',
+    C: 'bg-orange-100 text-orange-800',
+    D: 'bg-red-100 text-red-800',
+    E: 'bg-rose-200 text-rose-900'
+  };
+  const solidStyles = {
+    A: 'bg-emerald-700 text-white',
+    B: 'bg-blue-700 text-white',
+    C: 'bg-orange-600 text-white',
+    D: 'bg-red-600 text-white',
+    E: 'bg-rose-800 text-white'
+  };
+  const map = solid ? solidStyles : badgeStyles;
+  return map[letter] || (solid ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700');
 }
 
 function generateQrCode(student) {
