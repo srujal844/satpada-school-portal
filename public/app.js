@@ -229,7 +229,15 @@ function renderReportCard(student, school) {
   document.getElementById('cardRollNo').textContent = (student.rollNo !== null && student.rollNo !== undefined && student.rollNo !== '') ? student.rollNo : '-';
   document.getElementById('cardGrNumber').textContent = student.grNumber;
   const dobEl = document.getElementById('cardDob');
-  if (dobEl) dobEl.textContent = student.dob || '-';
+  if (dobEl) {
+    let dobDisplay = student.dob || '-';
+    // Ensure YYYY-MM-DD displays as DD/MM/YYYY
+    const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dobDisplay).trim());
+    if (isoMatch) {
+      dobDisplay = `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+    dobEl.textContent = dobDisplay;
+  }
 
   // Academic year and Exam Type
   const examTypeEl = document.getElementById('cardExamType');
